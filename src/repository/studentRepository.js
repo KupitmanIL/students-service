@@ -13,7 +13,9 @@ export const createStudent = async ({id, name, password}) => {
     return true;
 }
 
-export const findStudentById = id => student.get(id);
+export const findStudentById = async id => {
+    return await collection.findOne({ _id: id });
+};
 
 export const deleteStudent = id => {
     const student = student.get(id);
