@@ -3,10 +3,10 @@ import * as repo from '../repository/studentRepository.js'
 export const addStudent = async (student) => repo.createStudent(student);
 
 export const findStudent = async (id) => {
-    let student = repo.findStudentById(+id);
+    let student = await repo.findStudentById(id);
     if(student) {
         student = {...student};
-        student.password = undefined;
+        delete student.password;
     }
     return student;
 }

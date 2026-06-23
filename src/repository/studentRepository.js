@@ -5,6 +5,7 @@ let collection;
 export const init = db => collection = db.collection('college');
 
 export const createStudent = async ({id, name, password}) => {
+    id = String(id);
     const existingStudent = await collection.findOne({_id: id});
     if(existingStudent) {
         return false;
