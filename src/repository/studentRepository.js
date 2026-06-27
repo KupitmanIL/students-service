@@ -1,41 +1,18 @@
-import Student from "../model/student.js";
+import Student from '../model/student.js'
 
-const students = new Map();
-let collection;
-export const init = db => collection = db.collection('college');
+export const createStudent = student => Student.create(student);
 
-export const createStudent = async ({id, name, password}) => {
-    id = String(id);
-    const existingStudent = await collection.findOne({_id: id});
-    if(existingStudent) {
-        return false;
-    }
-    await collection.insertOne({_id: id, name, password, scores:{}});
-    return true;
-}
+export const findStudentById = id => Student.findById(id).select({password: 0});
 
-export const findStudentById = async id => {
-    return await collection.findOne({ _id: id });
-};
+export const deleteStudent = id => Student.findByIdAndDelete(id);
 
-export const deleteStudent = id => {
-    const student = student.get(id);
-    student.delete(id);
-    return student;
-}
+export const updateStudent = (id, data) => Student.findByIdAndUpdate(id, data, {returnDocument: 'after'});
 
-export const updateStudent = (student) => {
-    if(student.has(student.id)) {
-        student.set(student.id,student);
-        return student;
-    }
-}
-
-export const findStudentsByName = name => [...student.values()].filter(student => student.name.toLowerCase() === name.toLowerCase());
+export const findStudentsByName = name => Student.find({name: new RegExp(`^${name}$`, 'i')});
 
 export const countStudentsByNames = names => {
-    names  = names.map(names => names.toLowerCase());
-    return [...students.values()].filter(student => names.includes(student.name.toLowerCase())).length;
+    const regexConditions = names.map(name => ({name: {$regex: `^${name}$`, $options: 'i'}}));
+    return Student.countDocuments({$or: regexConditions});
 }
 
-export const findStudentsByMinScore = (exam, minScore) => [...student.values()].filter(student => stusent.scores[exam] >= minScore);
+export const findStudentsByMinScore = (exam, minScore) => Student.find({[`scores.${exam}`]: {$gte: minScore}});
